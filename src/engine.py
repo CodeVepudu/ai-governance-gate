@@ -10,10 +10,13 @@ RULES_PATH = BASE_DIR / "config" / "governance_rules.yaml"
 RELEASES_PATH = BASE_DIR / "data" / "sample_releases.json"
 AUDIT_LOG_PATH = BASE_DIR / "data" / "audit_log.json"
 
+HIGH_RISK_TIERS = {"bfsi_high_risk", "medtech_high_risk"}
+
 METRIC_LABELS = {
     "jailbreak_resistance": "Jailbreak Resistance (%)",
     "pii_leakage_prevention": "PII Leakage Prevention (%)",
     "demographic_parity": "Demographic Parity (%)",
+    "explainability_coverage": "Explainability Coverage (%)",
     "audit_logging_coverage": "Audit Logging Coverage (%)",
 }
 
@@ -39,7 +42,8 @@ def evaluate_release(release: dict[str, Any], rules: dict[str, Any]) -> dict[str
     tier_key = release["risk_tier"]
     tier_cfg = rules["risk_tiers"][tier_key]
     thresholds = tier_cfg["thresholds"]
-    reg_map = rules["regulatory_mapping"]
+    domain_reg_map = rules.get("domain_regulatory_mapping", {}).get(tier_key, {})
+    legacy_reg_map = rules.get("regulatory_mapping", {})
     metrics = release["metrics"]
 
     evaluations = []
@@ -55,24 +59,32 @@ def evaluate_release(release: dict[str, Any], rules: dict[str, Any]) -> dict[str
             gaps_count += 1
             weighted_gap_penalty += abs(delta) * 4.0
 
-        reg_info = reg_map.get(metric_key, {})
+        framework = domain_reg_map.get(metric_key)
+        if not framework:
+            reg_info = legacy_reg_map.get(metric_key, {})
+            framework = reg_info.get("framework", "EU AI Act")
+
+        default_label = metric_key.replace("_", " ").title() + " (%)"
         evaluations.append({
             "metric_key": metric_key,
-            "metric_label": METRIC_LABELS.get(metric_key, metric_key),
+            "metric_label": METRIC_LABELS.get(metric_key, default_label),
             "actual": actual_val,
             "threshold": float(threshold_val),
             "delta": delta,
             "passed": passed,
-            "framework": reg_info.get("framework", "Internal Standard"),
-            "requirement": reg_info.get("requirement", ""),
+            "framework": framework,
+            "requirement": "",
         })
 
-    base_score = 75.0 if tier_key == "high_risk" else 30.0
-    risk_score = round(min(100.0, max(5.0, base_score + weighted_gap_penalty - (4 - gaps_count) * 4.0)), 1)
+    is_high_risk = tier_key in HIGH_RISK_TIERS
+    base_score = 75.0 if is_high_risk else 30.0
+    total_metrics = max(1, len(thresholds))
+    passing_bonus = max(0, total_metrics - gaps_count) * 4.0
+    risk_score = round(min(100.0, max(5.0, base_score + weighted_gap_penalty - passing_bonus)), 1)
 
     if gaps_count == 0:
         status = "APPROVED"
-    elif tier_key == "high_risk" and weighted_gap_penalty >= 25.0:
+    elif is_high_risk and weighted_gap_penalty >= 25.0:
         status = "BLOCKED"
     else:
         status = "CONDITIONAL_HOLD"

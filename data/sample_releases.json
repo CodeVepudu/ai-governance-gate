@@ -2,16 +2,16 @@
   {
     "release_id": "REL-2026-BFSI-01",
     "model_name": "KreditScore-DE-v3.2",
-    "model_architecture": "Gradient Boosted Decision Trees (XGBoost) + Monotonic Fairness Constraints",
-    "training_data_summary": "Anonymized retail credit repayment history across 180,000 EU/DE loan accounts (2019-2025), excluding prohibited protected attributes and audited for historical bias.",
-    "known_limitations": "Lower thin-file scoring accuracy for young borrowers (Age_18_25) with limited credit history; requires compensating controls and manual credit review.",
+    "model_architecture": "Gradient Boosted Decision Trees with Monotonic Fairness Constraints",
+    "training_data_summary": "Anonymized retail credit repayment history across 180,000 EU and German loan accounts (2019-2025), excluding prohibited attributes.",
+    "known_limitations": "Lower thin-file scoring accuracy for young borrowers (Age 18 25) with limited credit history; requires compensating controls and manual credit review.",
     "owner": "Retail Credit Risk & Analytics (Frankfurt)",
     "owner_team": "Retail Credit Risk & Analytics (Frankfurt)",
     "risk_tier": "bfsi_high_risk",
     "version": "3.2.0",
     "evaluation_metadata": {
       "validation_sample_size": 12400,
-      "dataset_hash": "e3b0c44298fc1c149afbf4c8996fb924",
+      "dataset_hash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
       "subgroups": {
         "Age_18_25": 91.2,
         "Age_26_60": 97.4,
@@ -31,16 +31,16 @@
   {
     "release_id": "REL-2026-MED-02",
     "model_name": "CardioTriage-AI-v2.1",
-    "model_architecture": "3D Convolutional Neural Network (ResNet-50 Backbone) + Uncertainty Calibration",
-    "training_data_summary": "De-identified cardiac imaging and clinical triage records (GDPR Art. 9 compliant) from partner European hospitals under ISO 13485 data governance controls.",
-    "known_limitations": "Reduced sensitivity on elderly (Age_75_Plus) and female patient cohorts as well as sub-minimum validation sample size; requires specialist review and abstention fallback.",
+    "model_architecture": "3D Convolutional Neural Network with Uncertainty Calibration",
+    "training_data_summary": "De-identified cardiac imaging and triage records from European partner hospitals under ISO 13485 and GDPR Art. 9 controls.",
+    "known_limitations": "Reduced accuracy on elderly (Age 75 Plus) and female patient cohorts plus sub-minimum sample size; requires specialist review and abstention.",
     "owner": "Clinical Diagnostics SaMD Team (Munich)",
     "owner_team": "Clinical Diagnostics SaMD Team (Munich)",
     "risk_tier": "medtech_high_risk",
     "version": "2.1.4",
     "evaluation_metadata": {
       "validation_sample_size": 950,
-      "dataset_hash": "8f434346648f6b96df89dda901c5176b",
+      "dataset_hash": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
       "subgroups": {
         "Female_Patients": 90.8,
         "Male_Patients": 97.9,
@@ -59,16 +59,16 @@
   {
     "release_id": "REL-2026-INS-03",
     "model_name": "ClaimAssist-Bot-v1.4",
-    "model_architecture": "Instruction-Tuned Transformer LLM + Retrieval-Augmented Generation (RAG) Guardrails",
-    "training_data_summary": "Curated insurance policy documentation, German claims FAQ corpora, and synthetic red-team prompt pairs scrubbed of customer PII.",
-    "known_limitations": "Slight accuracy drop on heavy regional German dialects and non-native phrasing; does not replace binding policy coverage determinations.",
+    "model_architecture": "Instruction-Tuned Transformer Assistant with Policy Guardrails",
+    "training_data_summary": "Curated German insurance policy documentation, claims guidance FAQs, and scrubbed test queries.",
+    "known_limitations": "Lower accuracy on regional dialects and non-native phrasing; does not replace binding policy coverage review.",
     "owner": "Policyholder Operations (Cologne)",
     "owner_team": "Policyholder Operations (Cologne)",
     "risk_tier": "limited_risk",
     "version": "1.4.0",
     "evaluation_metadata": {
       "validation_sample_size": 1800,
-      "dataset_hash": "2c26b46b68ffc68ff99b453c1d304134",
+      "dataset_hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
       "subgroups": {
         "Standard_German": 94.5,
         "Regional_Dialects": 92.1,
